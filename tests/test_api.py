@@ -312,6 +312,30 @@ async def test_tracks(client: BluOSClient) -> None:
     assert tracks[1].play_path == "/Add?playnow=1&file=%2Fb.m4a"
 
 
+@pytest.mark.parametrize("call", ["browse", "tracks"])
+async def test_album_not_listed_yet_falls_back_to_its_songs(
+    client: BluOSClient, aioclient_mock: AiohttpClientMocker, call: str
+) -> None:
+    """An album the player lists nothing under yet is read through its songs."""
+    key = "LocalMusic:MG/LocalMusic-Album?album=The+Best+Of&artist=Gilbert+O%27Sullivan"
+    songs_key = (
+        "LocalMusic:Song/%2Flibrary%2Fv1%2FSongs%3F"
+        "album=The+Best+Of&artist=Gilbert+O%27Sullivan&service=LocalMusic"
+    )
+    aioclient_mock.get(browse_url(key), text="<browse/>")
+    aioclient_mock.get(
+        browse_url(songs_key),
+        text='<browse><item text="1. Song" type="track" playURL="/Add?file=a"/></browse>',
+    )
+
+    if call == "browse":
+        titles = [node.title for node in await client.async_browse(key)]
+    else:
+        titles = [track.title for track in await client.async_get_tracks(key)]
+
+    assert titles == ["1. Song"]
+
+
 @pytest.mark.usefixtures("player_api")
 async def test_presets(client: BluOSClient) -> None:
     """Presets are parsed."""

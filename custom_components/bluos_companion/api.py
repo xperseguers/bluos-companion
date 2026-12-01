@@ -21,6 +21,7 @@ MAX_EMPTY_BROWSE_PAGES = 60
 MAX_PLAYLIST_PAGES = 2000
 POSITION_MARK = "|pos="
 LIBRARY_ALBUMS_KEY = "LocalMusic:bySection:Album/%2Flibrary%2Fv1%2FAlbums%3Fservice=LocalMusic"
+ALBUM_KEY_PREFIX = "LocalMusic:MG/LocalMusic-Album?"
 HOME_ROWS = ("mostUsed", "recent-stations", "recent")
 UI_HEADERS = {"x-sovi-schema-version": "35", "x-sovi-ui-schema-version": "7"}
 MAX_QUEUE_LENGTH = 500
@@ -522,6 +523,17 @@ def _int(value: str | None, default: int = 0) -> int:
         return default
 
 
+def album_songs_key(key: str | None) -> str | None:
+    """Return the key of the song listing of an album key, which lists the same tracks.
+
+    A player may not list a recently added album under its album key yet, while its songs are found.
+    """
+    if not key or not key.startswith(ALBUM_KEY_PREFIX):
+        return None
+    query = key.removeprefix(ALBUM_KEY_PREFIX)
+    return f"LocalMusic:Song/%2Flibrary%2Fv1%2FSongs%3F{query}&service=LocalMusic"
+
+
 class BluOSClient:
     """Talk to a single BluOS player over plain HTTP."""
 
@@ -690,6 +702,7 @@ class BluOSClient:
         key, _, position = key.partition(POSITION_MARK) if key else (key, "", "")
         tracks = _int(position)
         next_key: str | None = key
+        fallback = album_songs_key(key)
         first = True
         useful_pages = 0
         # Pages without entries are skipped: the player answers an empty first page
@@ -720,6 +733,9 @@ class BluOSClient:
                     duration=_int(item.get("duration")) or None,
                 )
                 nodes.setdefault(node, None)
+            if not found and fallback:
+                next_key, fallback = fallback, None
+                continue
             useful_pages += found
             if not (next_key := root.get("nextKey")) or useful_pages >= max_pages:
                 break
@@ -953,6 +969,8 @@ class BluOSClient:
     async def async_get_tracks(self, album_key: str) -> list[Track]:
         """Return the tracks of an album."""
         root = await self._get_xml("/Browse", {"key": album_key})
+        if (fallback := album_songs_key(album_key)) and root.find("item") is None:
+            root = await self._get_xml("/Browse", {"key": fallback})
         return [
             Track(
                 title=item.get("text", ""),
