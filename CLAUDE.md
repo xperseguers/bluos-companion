@@ -41,7 +41,7 @@ needed to work here.
 ```
 docker compose up -d        # HA on :8123, config in ./config (gitignored), mounts the integration
 docker compose restart      # after code changes (wait ~40 s)
-.venv/bin/pytest -q         # python3.14 venv, requirements_test.txt
+.venv/bin/pytest -q         # venv on the Homebrew python, requirements_test.txt (rebuild it when Homebrew removes that python)
 ```
 
 - Dev HA user: see `docs/player-notes.md` (local), created by onboarding through the API. Access tokens expire
