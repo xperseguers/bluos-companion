@@ -1692,6 +1692,8 @@ class BluOSCompanionPanel extends HTMLElement {
     }
     let groups;
     if (level && level.queue) {
+      // Opening the queue shows where it is, a refresh or an edit leaves the list where it is
+      this._queueScroll = true;
       await this._loadQueue();
       return;
     }
@@ -2257,6 +2259,11 @@ class BluOSCompanionPanel extends HTMLElement {
     this._actionRow.classList.add("editor");
     this._actionRow.replaceChildren(...this._queueActionButtons(this._queueModes));
     this._actionRow.hidden = !(this._queue && this._queue.length);
+    if (this._queueScroll && this._queue) {
+      this._queueScroll = false;
+      const row = this._grid.querySelector(".current");
+      if (row) row.scrollIntoView({ block: "center" });
+    }
   }
 
   // The letters of a long list: the player gives one entry per letter, with the count and the key of its entries
