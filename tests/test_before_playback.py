@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import replace
 from unittest.mock import patch
 
@@ -136,6 +137,44 @@ async def test_a_script_that_takes_too_long_stops_the_playback(
 
     assert not response["success"]
     assert not calls(player_api)
+
+
+async def test_a_second_request_waits_for_the_script(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    init_integration: MockConfigEntry,
+    player_api: AiohttpClientMocker,
+) -> None:
+    """A button pressed twice does not start the player before the script has ended."""
+    hass.config_entries.async_update_entry(init_integration, options={"before_playback_script": "script.onkyo"})
+    _stop(hass, init_integration)
+    release = asyncio.Event()
+    started = asyncio.Event()
+    requests_at_end: list[int] = []
+
+    async def script(call: ServiceCall) -> None:
+        # Like a script in single mode: a call while it runs returns at once
+        if started.is_set():
+            return
+        started.set()
+        await release.wait()
+        requests_at_end.append(len(calls(player_api)))
+
+    hass.services.async_register("script", "onkyo", script)
+    client = await hass_ws_client(hass)
+    for _ in range(2):
+        await client.send_json_auto_id(
+            {"type": "bluos_companion/play", "entry_id": init_integration.entry_id, "path": PRESET}
+        )
+    await started.wait()
+    await asyncio.sleep(0.05)
+    assert not calls(player_api)
+
+    release.set()
+    assert (await client.receive_json())["success"]
+    assert (await client.receive_json())["success"]
+    assert requests_at_end == [0]
+    assert len(calls(player_api)) == 2
 
 
 async def test_the_media_player_runs_the_script_too(

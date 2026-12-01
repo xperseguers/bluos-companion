@@ -63,6 +63,8 @@ class BluOSCoordinator(DataUpdateCoordinator[Status]):
         self.client = client
         client.on_command = self._schedule_refresh
         self._refreshing = False
+        # One script run at a time: a second request waits for it instead of playing before it ended
+        self._prepare_lock = asyncio.Lock()
         self.sync: SyncStatus | None = None
         self.settings = BluOSSettingsCoordinator(hass, entry, client)
         self.sources: list[Source] = []
@@ -175,19 +177,23 @@ class BluOSCoordinator(DataUpdateCoordinator[Status]):
         entity_id = er.async_get(self.hass).async_get_entity_id(
             "media_player", DOMAIN, self.config_entry.unique_id
         )
-        try:
-            async with asyncio.timeout(BEFORE_PLAYBACK_TIMEOUT):
-                # Calling the script as a service waits until it has finished
-                await self.hass.services.async_call(
-                    "script",
-                    script.split(".", 1)[-1],
-                    {"player": entity_id or self.config_entry.title},
-                    blocking=True,
-                )
-        except TimeoutError as err:
-            raise HomeAssistantError(f"The script {script} took too long") from err
-        except HomeAssistantError as err:
-            raise HomeAssistantError(f"The script {script} failed: {err}") from err
+        # A second request (a button pressed twice) waits for the script that runs, then goes on
+        async with self._prepare_lock:
+            if self.data.state in ("play", "stream"):
+                return
+            try:
+                async with asyncio.timeout(BEFORE_PLAYBACK_TIMEOUT):
+                    # Calling the script as a service waits until it has finished
+                    await self.hass.services.async_call(
+                        "script",
+                        script.split(".", 1)[-1],
+                        {"player": entity_id or self.config_entry.title},
+                        blocking=True,
+                    )
+            except TimeoutError as err:
+                raise HomeAssistantError(f"The script {script} took too long") from err
+            except HomeAssistantError as err:
+                raise HomeAssistantError(f"The script {script} failed: {err}") from err
 
     async def async_play_preset(self, preset: str) -> None:
         """Start a preset of the player, given by its number or by its name."""
