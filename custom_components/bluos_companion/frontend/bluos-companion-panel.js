@@ -1860,8 +1860,10 @@ class BluOSCompanionPanel extends HTMLElement {
     );
     if (this._nowQueueScroll) {
       this._nowQueueScroll = false;
-      const row = now.queueList.querySelector(".current");
-      if (row) row.scrollIntoView({ block: "center" });
+      // Only the list scrolls: scrollIntoView would also move the dialog itself (iOS)
+      const list = now.queueList;
+      const row = list.querySelector(".current");
+      if (row) list.scrollTop = row.offsetTop - list.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
     }
   }
 
