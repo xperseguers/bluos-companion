@@ -1066,6 +1066,8 @@ const STYLE = `
     .now .settings-button { display: none; }
     .now .top button.phone-only { display: inline-flex; }
   }
+  /* The queue gets the room: no title, seek bar or transport controls above it */
+  dialog.now.queue-open .player-part { display: none; }
 `;
 
 const ROW_TYPES = ["track", "artist", "composer", "genre"];
@@ -2811,12 +2813,12 @@ class BluOSCompanionPanel extends HTMLElement {
         this._showNowTimes(Number(event.target.value));
       },
     });
-    now.progress = el("div", { class: "line" }, now.elapsed, now.seek, now.total);
+    now.progress = el("div", { class: "line player-part" }, now.elapsed, now.seek, now.total);
     const control = (name, iconName, run, big) =>
       (now[name] = el("button", { class: big ? "big" : "", onclick: run }, icon(iconName)));
     now.controls = el(
       "div",
-      { class: "line" },
+      { class: "line player-part" },
       control("previous", "mdi:skip-previous", () => this._control("previous"), true),
       control("toggle", "mdi:play", () => this._togglePlayback(), true),
       control("next", "mdi:skip-next", () => this._control("next"), true),
@@ -2899,7 +2901,7 @@ class BluOSCompanionPanel extends HTMLElement {
       now.queueBox,
       (now.meta = el(
         "div",
-        { class: "meta" },
+        { class: "meta player-part" },
         el("div", { class: "text" }, now.title, now.sub),
         now.favourite,
         now.dots,
