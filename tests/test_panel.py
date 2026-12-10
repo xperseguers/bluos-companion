@@ -1217,6 +1217,53 @@ async def test_landing_gives_the_first_entries_of_each_list_of_a_genre(
     assert sections[2]["browse_key"] == "LocalMusic:bySection:Album/albums"
 
 
+@pytest.mark.parametrize(
+    ("menu", "kinds"),
+    [
+        (
+            '<item browseKey="AppleMusic:Song/%2FSongs%3Fartistid=1&amp;service=AppleMusic" text="Top Tracks" type="link"/>'
+            '<item browseKey="AppleMusic:Album/%2FAlbums%3Fartistid=1&amp;service=AppleMusic" text="Albums" type="link"/>',
+            ["albums", "songs"],
+        ),
+        (
+            '<item browseKey="AppleMusic:Album/%2FAlbums%3Fartistid=1&amp;service=AppleMusic" text="Albums" type="link"/>'
+            '<item browseKey="AppleMusic:Playlist/%2FPlaylists%3Fartistid=1&amp;service=AppleMusic" text="Playlists" type="link"/>',
+            [],
+        ),
+    ],
+)
+async def test_landing_of_a_streaming_service_or_the_menu_itself(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    init_integration: MockConfigEntry,
+    player_api: AiohttpClientMocker,
+    menu: str,
+    kinds: list[str],
+) -> None:
+    """An artist of a streaming service gets its lists, or no cards when one has none (the panel lists the menu)."""
+    respond(
+        player_api,
+        browse_url("AppleMusic:MG/AppleMusic-Artist?artistid=1"),
+        text=f'<browse type="menu">{menu}</browse>',
+    )
+    for key in (
+        "AppleMusic:Song/%2FSongs%3Fartistid=1&service=AppleMusic",
+        "AppleMusic:Album/%2FAlbums%3Fartistid=1&service=AppleMusic",
+    ):
+        respond(player_api, browse_url(key), text='<browse><item browseKey="a1" text="Ne me quitte pas" type="album"/></browse>')
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": "bluos_companion/landing",
+            "entry_id": init_integration.entry_id,
+            "key": "AppleMusic:MG/AppleMusic-Artist?artistid=1",
+        }
+    )
+    sections = (await client.receive_json())["result"]["sections"]
+
+    assert [section["kind"] for section in sections] == kinds
+
+
 async def test_albums_of_the_library_come_with_their_year_and_tracks(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,

@@ -441,7 +441,7 @@ LANDING_SIZES = {"albums": 12, "songs": 5, "artists": 5, "composers": 1}  # one 
 
 
 def _landing_kind(key: str) -> str | None:
-    found = re.match(r"LocalMusic:(?:bySection:)?(\w+)/", key)
+    found = re.match(r"\w+:(?:bySection:)?(\w+)/", key)
     return LANDING_KINDS.get(found.group(1)) if found else None
 
 
@@ -474,11 +474,12 @@ async def ws_landing(
     entry_id = msg["entry_id"]
     client = _coordinator(hass, entry_id).client
     menu = await _async_call(client.async_browse_page(msg["key"], None, 1))
-    links = [
-        (kind, node)
-        for node in menu.nodes
-        if node.browse_key and (kind := _landing_kind(node.browse_key))
-    ]
+    entries = [node for node in menu.nodes if node.browse_key]
+    links = [(kind, node) for node in entries if (kind := _landing_kind(node.browse_key or ""))]
+    if len(links) != len(entries):
+        # A list the page has no card for (playlists of a streaming service): the panel lists the menu itself
+        connection.send_result(msg["id"], {"sections": []})
+        return
     # A genre has songs, artists and albums; the others have albums and songs
     order = ["songs", "artists", "albums", "composers"]
     if "artists" not in [kind for kind, _ in links]:

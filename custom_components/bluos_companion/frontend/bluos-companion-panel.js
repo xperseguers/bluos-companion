@@ -3555,7 +3555,7 @@ class BluOSCompanionPanel extends HTMLElement {
   async _loadLanding(level, token) {
     const result = await this._call({ type: "bluos_companion/landing", entry_id: this._player.entry_id, key: level.key });
     if (token !== this._browseToken) return;
-    this._landing = result ? result.sections : false;
+    this._landing = result && result.sections.length ? result.sections : false;
     this._renderBrowse();
   }
 
