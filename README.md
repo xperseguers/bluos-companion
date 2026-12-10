@@ -78,7 +78,7 @@ welcome in an [issue](https://github.com/xperseguers/bluos-companion/issues).
 
 ## Requirements
 
-- Home Assistant 2025.6 or newer (tested with 2025.6, 2026.10 and 2026.11)
+- Home Assistant 2025.6 or newer (tested with 2025.6, 2026.10, 2026.11 and 2026.12)
 - A BluOS player reachable from Home Assistant on your network (TCP port 11000), ideally with a fixed
   IP address or a DHCP reservation
 
