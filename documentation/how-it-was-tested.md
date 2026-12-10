@@ -134,6 +134,7 @@ service offers and the integration shows it. Only the services below were tried 
 | TuneIn | browsing and playing stations, presets that start a station, by hand in the sidebar player |
 | Radio Paradise | the available stations (about seven), choosing one to send the broadcast to the chosen player, a preset that starts one, by hand in the sidebar player |
 | Amazon Music | browsing My Music (playlists, artists, albums, songs, genres), opening an album, the actions of an album, playing a song and an album, by hand in the sidebar player |
+| Apple Music (added to BluOS in October 2026) | searching (artists, albums, songs), browsing the genres, the page of an artist and of a genre, listing their albums and songs, on the NODE, in the sidebar player. Playing was not tried |
 
 The other services (Deezer, Tidal, Qobuz...) are expected to work the same way but were not tried: if you use one,
 please tell us in an [issue](https://github.com/xperseguers/bluos-companion/issues) what works and what does not.
@@ -146,7 +147,7 @@ please tell us in an [issue](https://github.com/xperseguers/bluos-companion/issu
 - the favourites of the streaming services and favourite playlists, and the import of playlists exported in another
   format than `.m3u8` or from a library that is not organised as artist / album / file (the paths of Windows are
   covered by automated tests only)
-- the accounts of the music services other than Amazon Music (Deezer, Tidal...)
+- the accounts of the music services other than Amazon Music and Apple Music (Deezer, Tidal...)
 - selecting the HDMI ARC input or using the sleep timer of the NODE
 - the grouping of classical works for libraries tagged in other ways than the titles seen here (the player does not
   give the work and movement tags, so the works are rebuilt from the titles and a composer tag is needed), and the discs
