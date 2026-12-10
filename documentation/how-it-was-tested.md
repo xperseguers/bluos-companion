@@ -134,7 +134,7 @@ service offers and the integration shows it. Only the services below were tried 
 | TuneIn | browsing and playing stations, presets that start a station, by hand in the sidebar player |
 | Radio Paradise | the available stations (about seven), choosing one to send the broadcast to the chosen player, a preset that starts one, by hand in the sidebar player |
 | Amazon Music | browsing My Music (playlists, artists, albums, songs, genres), opening an album, the actions of an album, playing a song and an album, by hand in the sidebar player |
-| Apple Music (added to BluOS in October 2026) | searching (artists, albums, songs), browsing the genres, the page of an artist and of a genre, listing their albums and songs, on the NODE, in the sidebar player. Playing was not tried |
+| Apple Music ([added to BluOS on 20 October 2026](https://www.bluesound.com/blogs/news/apple-music-now-available-on-bluesound)) | searching (artists, albums, songs), browsing the genres, the page of an artist and of a genre, listing their albums and songs, on the NODE, in the sidebar player. Playing was not tried |
 
 The other services (Deezer, Tidal, Qobuz...) are expected to work the same way but were not tried: if you use one,
 please tell us in an [issue](https://github.com/xperseguers/bluos-companion/issues) what works and what does not.
