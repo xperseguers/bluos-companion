@@ -70,6 +70,7 @@ If play, pause, volume and presets are all you need, the built-in integration is
 | Playlists: edit, rename, delete | ❌ | ✅ |
 | Move playback to another player | ❌ | ✅ |
 | Voice and AI search | ❌ | ✅ |
+| Announcements: play a sound or a spoken text (with a chime), then put the music and the volume back | ❌ | ✅ |
 | Playlist and favourites backup and restore | ❌ | ✅ |
 | Included with Home Assistant | ✅ | Install with Marketplace (formerly HACS) |
 
@@ -125,7 +126,7 @@ the old script of the panel and the cards until its cache is cleared: reload it,
 | [Configuration](documentation/configuration.md) | options of a player, entities, services |
 | [Playlist and favourites backup, restore and import](documentation/backup-and-restore.md) | text files, restoring, importing from Apple Music, moving your music share |
 | [Voice and AI](documentation/voice-and-ai.md) | sentences, typos, volume, AI agents |
-| [Developer tools](documentation/developer-tools.md) | actions, attributes, the answer to what is playing |
+| [Developer tools](documentation/developer-tools.md) | actions, attributes, announcements, the answer to what is playing |
 | [Automation examples](documentation/automation-examples.md) | music when you arrive, mute for the doorbell, announce what plays... |
 | [Troubleshooting](documentation/troubleshooting.md) | if something does not work |
 | [How it was tested](documentation/how-it-was-tested.md) | tested devices, automated tests, what is not tested |
