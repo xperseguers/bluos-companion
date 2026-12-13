@@ -44,6 +44,66 @@ To toggle a mute, use a template: `mute: "{{ not is_state_attr('media_player.liv
 In a group, the volume and the mute of **each** player are its own (a secondary player does not show the
 volume or the mute of the group).
 
+## Announcements
+
+`bluos_companion.announce` plays a short sound, or a spoken text, on a player and then **puts back what it was
+doing**: the queue track at the same position, the station, the preset or the input, a pause, and the volume. The
+action waits until the sound has ended (two minutes at most), so the next step of a script starts afterwards.
+
+```yaml
+action: bluos_companion.announce
+data:
+  entity_id: media_player.living_room
+  media_id: https://example.com/doorbell.mp3
+  volume: 0.3
+  chime: true
+```
+
+`chime: true` plays a short chime first, to get attention before the speech (the chime is part of the
+integration). `volume` (0 to 1) is optional and limited by the **maximum volume** option. In a group, the announcement
+plays for the whole group, whichever player of the group you target, and the volume is set on the primary player.
+`media_player.play_media` with `announce: true` does the same.
+
+`media_id` is either a web address the player can reach (use an MP3: a WAV file did not play), or a spoken text.
+
+### A spoken text
+
+A spoken text is a media source made of the text to speech engine and the message:
+
+```
+media-source://tts/<engine>?message=Dinner+is+ready
+```
+
+To find the `<engine>`:
+
+- In **Developer tools → States**, filter on `tts.`: each engine is an entity, and its entity id is what to use (`tts.piper`,
+  `tts.google_translate_en_com`...). The older engines have no entity, and are named without the `tts.` (`cloud` for
+  Home Assistant Cloud).
+- Or let Home Assistant write it for you: in **Developer tools → Actions** choose `media_player.play_media`, click
+  **Choose media → Text-to-speech**, type your message, pick the engine, then switch to **YAML mode** and copy
+  the `media_content_id` it fills in. It also carries the `language` and the `voice` if you chose them, and the
+  message correctly encoded.
+
+In the message, a space is a `+` (or `%20`). Anything else that is not a letter or a digit, such as `&`, `?` or `#`,
+must be encoded, which a template does with `| urlencode` (see the example above). To pick a language or a voice,
+add `&language=fr` or `&voice=...` after the message.
+
+Try the engine on its own first: if `tts.speak` stays silent, `announce` will too.
+
+### When nothing is heard
+
+The player fetches the sound from Home Assistant. The action puts the music back when the sound does not start,
+and then fails, telling which address was not played. Two causes:
+
+- **The engine gave no audio.** Open the address from the error message in a browser: an error page (HTTP 500)
+  means the engine failed (a Home Assistant Cloud text to speech failed that way with the error "Not enough
+  segments", while a local engine such as Piper worked). Try another engine.
+- **The player cannot fetch the address.** It uses the **internal URL** of Home Assistant if there is one (Settings →
+  System → Network), and the external one otherwise. The player must be able to resolve that name from your network
+  and, for an `https` address, trust its certificate (a Let's Encrypt one is fine). With a certificate for a domain
+  name, the address is that name, not an IP, so the name must resolve to Home Assistant from inside your network:
+  NAT loopback on the router, or a local DNS entry.
+
 ## Playing something
 
 `media_player.play_media` plays what the media browser offers. The easiest way to get the right values:
@@ -121,6 +181,27 @@ sequence:
       media_player_entity_id: media_player.living_room
       message: "{{ playing.text }}"
 ```
+
+`tts.speak` plays the sentence but leaves the speaker in whatever state the sentence ended in. To speak it on a
+player that is playing music, and have the music come back where it was, use
+[`bluos_companion.announce`](#announcements) instead, here with a chime and a lower volume:
+
+```yaml
+# Announce what plays in the kitchen on a speaker of your choice, then put its music back
+sequence:
+  - action: bluos_companion.now_playing
+    data:
+      entity_id: media_player.kitchen
+    response_variable: playing
+  - action: bluos_companion.announce
+    data:
+      entity_id: media_player.living_room
+      media_id: "media-source://tts/tts.home_assistant_cloud?message={{ playing.text | urlencode }}"
+      chime: true
+      volume: 0.3
+```
+
+The message is part of the address, so it must be URL encoded (`| urlencode`).
 
 ### Playing a preset
 

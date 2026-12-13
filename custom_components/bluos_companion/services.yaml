@@ -189,3 +189,27 @@ restore_favourites:
         entity:
           integration: bluos_companion
           domain: media_player
+
+announce:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          integration: bluos_companion
+          domain: media_player
+    media_id:
+      required: true
+      example: media-source://tts/tts.piper?message=Dinner+is+ready
+      selector:
+        text:
+    volume:
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.01
+    chime:
+      default: false
+      selector:
+        boolean:

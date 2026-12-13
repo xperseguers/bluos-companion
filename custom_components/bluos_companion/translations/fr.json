@@ -519,6 +519,28 @@
           "description": "Le lecteur à interroger."
         }
       }
+    },
+    "announce": {
+      "name": "Annoncer",
+      "description": "Joue un son ou un flux (une adresse web, ou une source multimédia comme un texte parlé) sur un lecteur, puis remet ce que le lecteur jouait : la musique, la station ou l'entrée, et le volume. L'annonce est attendue jusqu'à sa fin (deux minutes au plus).",
+      "fields": {
+        "entity_id": {
+          "name": "Lecteur",
+          "description": "Le lecteur sur lequel annoncer."
+        },
+        "media_id": {
+          "name": "Son",
+          "description": "Une adresse web ou une source multimédia, comme media-source://tts/tts.piper?message=Le+repas+est+pret."
+        },
+        "volume": {
+          "name": "Volume",
+          "description": "Le volume de l'annonce, de 0 à 1. Le volume du lecteur est remis ensuite."
+        },
+        "chime": {
+          "name": "Carillon",
+          "description": "Joue un court carillon avant le son."
+        }
+      }
     }
   },
   "selector": {

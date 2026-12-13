@@ -519,6 +519,28 @@
           "description": "The player to ask."
         }
       }
+    },
+    "announce": {
+      "name": "Announce",
+      "description": "Plays a sound or a stream (a web address, or a media source such as a spoken text) on a player, then puts back what the player played: the music, the station or the input, and the volume. The announcement is waited for until it ends (two minutes at most).",
+      "fields": {
+        "entity_id": {
+          "name": "Player",
+          "description": "The player to announce on."
+        },
+        "media_id": {
+          "name": "Sound",
+          "description": "A web address or a media source, such as media-source://tts/tts.piper?message=Dinner+is+ready."
+        },
+        "volume": {
+          "name": "Volume",
+          "description": "The volume of the announcement, from 0 to 1. The volume of the player is put back afterwards."
+        },
+        "chime": {
+          "name": "Chime",
+          "description": "Play a short chime before the sound."
+        }
+      }
     }
   },
   "selector": {

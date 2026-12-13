@@ -13,13 +13,13 @@ models or firmware may behave differently: please report what you find.
 
 ## Automated tests
 
-More than 630 automated tests run with `pytest-homeassistant-custom-component`, against a **simulated player**
+More than 640 automated tests run with `pytest-homeassistant-custom-component`, against a **simulated player**
 (no real device is needed), on **Home Assistant 2025.6** (the oldest supported version) and on the latest one,
 for every change. They cover the client, the setup and the options, the media player entity and
 the media browser, the data and commands of the sidebar player and the cards, the search (with typos), the
 playlist and favourites backup and restore, the import of playlists, renaming and deleting a playlist (against a
 simulated player that keeps playlists), the cover check, the amplifier switches (against a small simulated
-amplifier), the services (play a genre, a playlist or a preset, clear the history, mute), the mute switch and the
+amplifier), the services (play a genre, a playlist or a preset, clear the history, mute, announce), the mute switch and the
 clear queue button, the status attributes, the cards' scripts (they must parse and use services and texts that exist),
 and that every translation has the same keys.
 
@@ -48,6 +48,16 @@ afterwards:
   dev Home Assistant, with the amplifier chosen in the options. Read only: the panel and the cards receive the
   amplifier's inputs and power, and the volume shows as fixed while the amplifier is off. The commands sent to the
   amplifier (volume, input, power) were covered by automated tests only, not tried on the real amplifier.
+- **Announcement** (`bluos_companion.announce`): a three second tone as an MP3 played on the NAD while it played a
+  track of its queue, at a lower volume. The track came back at the same place and the volume was put back (a WAV
+  file did not start). It took about six seconds. A spoken text (Google Translate text to speech, through
+  `media-source://tts/...`) was announced the same way and the track came back at the same second. Also announced without a `volume` (the
+  sound at the volume of the music) and while the music was paused: it stayed paused at the same second. A second or
+  so of the next track can be heard between the end of the sound and the return of the track. The chime before a spoken text was tried too (the chime, the text, then
+  the track at the same second). Also tried with the NAD and the Pulse: both playing in a group (the announcement
+  plays on both, whichever one is targeted), then apart: one playing and the other stopped (only the targeted player
+  speaks), one paused, both playing different things (a track of the queue and a radio station, which came back
+  as it was), and with a volume in a group. Not tried with a preset or an input, only covered by automated tests.
 - **Grid of playlists and favourite albums** (presets card with `content`): the lists read on the NAD (playlists with
   their covers, favourite albums with theirs), then the presets, the playlists and the favourite albums grids and the
   `max_items` option tried by hand on a dashboard (tiles, tap to play).

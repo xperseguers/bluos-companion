@@ -6,6 +6,8 @@ import logging
 from pathlib import Path
 
 import voluptuous as vol
+from homeassistant.components import media_source as ha_media_source
+from homeassistant.components.media_player import async_process_play_media_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, Platform
@@ -18,8 +20,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .amplifier import async_detect_amplifier
+from .announce import Sound, async_announce
 from .api import BluOSClient, BluOSError
-from .const import CONF_PORT, DOMAIN, ICONS_URL
+from .const import CHIME_SILENT_FROM, CHIME_URL, CONF_PORT, DOMAIN, ICONS_URL, SOUNDS_URL
 from .coordinator import BluOSConfigEntry, BluOSCoordinator
 from .http import BluOSArtworkView
 from .panel import (
@@ -53,7 +56,10 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the browse icons and the artwork proxy."""
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(ICONS_URL, str(Path(__file__).parent / "icons"), True)]
+        [
+            StaticPathConfig(ICONS_URL, str(Path(__file__).parent / "icons"), True),
+            StaticPathConfig(SOUNDS_URL, str(Path(__file__).parent / "sounds"), True),
+        ]
     )
     hass.http.register_view(BluOSArtworkView())
     await async_register_static_path(hass)
@@ -146,6 +152,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def now_playing(call: ServiceCall) -> dict[str, object]:
         """Say what a player plays."""
         return await async_now_playing(hass, loaded_entry(call.data["entity_id"]).runtime_data)
+
+    async def announce(call: ServiceCall) -> None:
+        """Play a sound or a stream on a player, then put back what it played."""
+        entry = loaded_entry(call.data["entity_id"])
+        media_id = call.data["media_id"]
+        if ha_media_source.is_media_source_id(media_id):
+            media_id = (await ha_media_source.async_resolve_media(hass, media_id, None)).url
+        sounds = [Sound(async_process_play_media_url(hass, media_id))]
+        if call.data["chime"]:
+            chime = Sound(async_process_play_media_url(hass, CHIME_URL), CHIME_SILENT_FROM)
+            sounds.insert(0, chime)
+        await async_announce(entry.runtime_data, sounds, call.data.get("volume"))
 
     async def mute_group(call: ServiceCall) -> None:
         """Mute or unmute all the players of the group of a player."""
@@ -283,6 +301,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         now_playing,
         schema=vol.Schema({vol.Required("entity_id"): cv.entity_id}),
         supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "announce",
+        announce,
+        schema=vol.Schema(
+            {
+                vol.Required("entity_id"): cv.entity_id,
+                vol.Required("media_id"): cv.string,
+                vol.Optional("volume"): vol.All(vol.Coerce(float), vol.Range(min=0, max=1)),
+                vol.Optional("chime", default=False): cv.boolean,
+            }
+        ),
     )
     hass.services.async_register(
         DOMAIN,

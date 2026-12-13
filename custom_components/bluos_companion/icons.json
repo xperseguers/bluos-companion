@@ -84,6 +84,9 @@
     },
     "restore_favourites": {
       "service": "mdi:heart-plus"
+    },
+    "announce": {
+      "service": "mdi:bullhorn"
     }
   }
 }

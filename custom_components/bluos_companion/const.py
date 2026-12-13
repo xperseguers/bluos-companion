@@ -29,6 +29,9 @@ INDEXING_POLL_INTERVAL = 1
 INDEXING_START_TIMEOUT = 30
 
 ICONS_URL = "/bluos_companion/icons"
+# Sounds of the integration, such as the chime that can come before an announcement
+SOUNDS_URL = "/bluos_companion/sounds"
+CHIME_URL = f"{SOUNDS_URL}/chime.mp3"
 
 CARD_ELEMENT = "bluos-companion-presets-card"
 PANEL_PATH = "bluos-companion"
@@ -39,3 +42,13 @@ EXTERNAL_SOURCE_URL = "Capture:External"
 # The amplifier a BluOS module is built into, controlled on the same address
 AMPLIFIER_PORT = 23
 AMPLIFIER_SCAN_INTERVAL = 30
+
+# An announcement: how long to wait for the sound to start, and the longest one that is waited for
+ANNOUNCE_START_TIMEOUT = 10
+ANNOUNCE_MAX_DURATION = 120
+ANNOUNCE_POLL_INTERVAL = 1
+# The status of a player is asked for in turns of this many seconds, answered as soon as it changes
+ANNOUNCE_LONG_POLL = 5
+# The chime is followed by silence from this second on (the player gives whole seconds); how often it is asked meanwhile
+CHIME_SILENT_FROM = 2
+ANNOUNCE_SILENCE_POLL = 0.2

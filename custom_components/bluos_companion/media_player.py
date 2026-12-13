@@ -8,6 +8,7 @@ from typing import Any
 
 from homeassistant.components import media_source
 from homeassistant.components.media_player import (
+    ATTR_MEDIA_ANNOUNCE,
     BrowseMedia,
     MediaClass,
     MediaPlayerEntity,
@@ -29,6 +30,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
+from .announce import Sound, async_announce
 from .api import BluOSError
 from .const import CONF_PORT, DOMAIN
 from .coordinator import BluOSConfigEntry, BluOSCoordinator
@@ -86,6 +88,7 @@ class BluOSMediaPlayer(CoordinatorEntity[BluOSCoordinator], MediaPlayerEntity):
         | MediaPlayerEntityFeature.GROUPING
         | MediaPlayerEntityFeature.CLEAR_PLAYLIST
         | MediaPlayerEntityFeature.SEARCH_MEDIA
+        | MediaPlayerEntityFeature.MEDIA_ANNOUNCE
     )
 
     def __init__(self, coordinator: BluOSCoordinator) -> None:
@@ -412,4 +415,8 @@ class BluOSMediaPlayer(CoordinatorEntity[BluOSCoordinator], MediaPlayerEntity):
             await self._async_call(self._client.async_command(path))
             return
         url = async_process_play_media_url(self.hass, media_id)
+        if kwargs.get(ATTR_MEDIA_ANNOUNCE):
+            # What played comes back afterwards
+            await async_announce(self.coordinator, [Sound(url)])
+            return
         await self._async_call(self._client.async_command("/Play", {"url": url}))

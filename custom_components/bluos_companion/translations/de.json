@@ -519,6 +519,28 @@
           "description": "Der Player, der gefragt wird."
         }
       }
+    },
+    "announce": {
+      "name": "Durchsage",
+      "description": "Spielt einen Ton oder einen Stream (eine Webadresse oder eine Medienquelle wie einen gesprochenen Text) auf einem Player ab und stellt danach wieder her, was der Player gespielt hat: die Musik, den Sender oder den Eingang, und die Lautstärke. Die Durchsage wird bis zu ihrem Ende abgewartet (höchstens zwei Minuten).",
+      "fields": {
+        "entity_id": {
+          "name": "Player",
+          "description": "Der Player für die Durchsage."
+        },
+        "media_id": {
+          "name": "Ton",
+          "description": "Eine Webadresse oder eine Medienquelle, etwa media-source://tts/tts.piper?message=Das+Essen+ist+fertig."
+        },
+        "volume": {
+          "name": "Lautstärke",
+          "description": "Die Lautstärke der Durchsage, von 0 bis 1. Die Lautstärke des Players wird danach wiederhergestellt."
+        },
+        "chime": {
+          "name": "Gong",
+          "description": "Spielt vor dem Ton einen kurzen Gong."
+        }
+      }
     }
   },
   "selector": {
