@@ -129,13 +129,18 @@ class BluOSCoordinator(DataUpdateCoordinator[Status]):
     @property
     def active_source(self) -> str | None:
         """Return the active input, if the player is playing one."""
-        if self.data.stream_url == EXTERNAL_SOURCE_URL and self.sync:
+        return self.source_of(self.data)
+
+    def source_of(self, status: Status) -> str | None:
+        """Return the input a status says the player plays, if it plays one."""
+        if status.stream_url == EXTERNAL_SOURCE_URL and self.sync:
             return self.sync.external_source
         return next(
             (
                 self._input_name(source)
                 for source in self.sources
-                if source.url == self.data.stream_url
+                if source.url == status.stream_url
+                or (status.input_type_index and source.type_index == status.input_type_index)
             ),
             None,
         )

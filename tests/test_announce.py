@@ -25,7 +25,7 @@ from custom_components.bluos_companion.announce import Sound, _async_wait_for, a
 from custom_components.bluos_companion.api import BluOSClient, BluOSError, Status
 from custom_components.bluos_companion.const import DOMAIN
 
-from .conftest import BASE, calls, respond
+from .conftest import BASE, GROUPED_SYNC_STATUS, calls, respond, status_xml
 
 ENTITY_ID = "media_player.sejour"
 SOUND = "https://example.com/bell.mp3"
@@ -243,3 +243,52 @@ async def test_the_next_sound_starts_in_the_silence_of_the_one_before(
     ):
         found = await _async_wait_for(init_integration.runtime_data, SOUND, False, 0, 2)
     assert found is expected
+
+
+@pytest.mark.parametrize(
+    ("stream_url", "restored"),
+    [
+        # An input of the amplifier the player is built in: selected again by its id
+        ("Capture:External", [("/ExternalSource", {"id": "5"})]),
+        # An input of the player: selected again by its type
+        ("Capture:bluez:bluetooth", [("/Play", {"inputTypeIndex": "bluetooth-1"})]),
+        # The player may name the stream otherwise than its list of inputs does
+        ("Capture:hw:other", [("/Play", {"inputTypeIndex": "bluetooth-1"})]),
+    ],
+)
+async def test_an_input_is_selected_again(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    player_api: AiohttpClientMocker,
+    stream_url: str,
+    restored: list[tuple[str, dict[str, str]]],
+) -> None:
+    """After an announcement the player, and its amplifier, go back to the input they were on."""
+    coordinator = init_integration.runtime_data
+    respond(
+        player_api,
+        f"{BASE}/SyncStatus",
+        text=GROUPED_SYNC_STATUS.replace('name="AppleTV"', 'name="Phono"'),
+    )
+    respond(player_api, f"{BASE}/ExternalSource", text="<externalSource/>")
+    respond(player_api, f"{BASE}/Status", text=status_xml(syncStat="2"))
+    await coordinator.async_refresh()
+    assert coordinator.sync.external_source == "Phono"
+    player_api.mock_calls.clear()
+    before = _status(
+        "stop",
+        stream_url=stream_url,
+        queue_position=0,
+        input_type_index="bluetooth-1" if "bluez" in stream_url or "other" in stream_url else None,
+    )
+    with (
+        _statuses(player_api, before),
+        patch("custom_components.bluos_companion.announce.asyncio.sleep", new=AsyncMock()),
+    ):
+        await _announce(hass)
+    if stream_url == "Capture:External":
+        # The amplifier is on the input of the player before the sound, then goes back
+        assert calls(player_api)[0] == ("/ExternalSource", {"id": "9"})
+        player_api.mock_calls.pop(0)
+    assert calls(player_api)[0] == ("/Play", {"url": SOUND})
+    assert calls(player_api)[-len(restored) :] == restored

@@ -80,6 +80,8 @@ class Status:
     on_air: str | None = None
     # The file of the track playing, for a track of the library
     file: str | None = None
+    # The input of the player that plays (its type and number, such as bluetooth-1)
+    input_type_index: str | None = None
 
 
 SONG_CONTEXT_PREFIX = "LocalMusic:CM/LocalMusic-Song?"
@@ -137,6 +139,8 @@ class ExternalSource:
 
     id: str
     name: str
+    # The input the BluOS module itself is on
+    is_bluos: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -624,7 +628,9 @@ class BluOSClient:
             external_source=external.get("name") if external is not None else None,
             pair_secondary=root.get("zoneSlave") == "true",
             external_sources=tuple(
-                ExternalSource(item.get("id", ""), item.get("name", ""))
+                ExternalSource(
+                    item.get("id", ""), item.get("name", ""), item.get("isBluos") == "true"
+                )
                 for item in (external.findall("item") if external is not None else [])
                 if item.get("id")
             ),
@@ -677,6 +683,7 @@ class BluOSClient:
                 _int(song) if (song := root.findtext("song")) is not None else None
             ),
             file=root.findtext("fn") if root.findtext("service") == "LocalMusic" else None,
+            input_type_index=root.findtext("inputTypeIndex"),
         )
 
     async def async_browse(self, key: str | None) -> list[Node]:

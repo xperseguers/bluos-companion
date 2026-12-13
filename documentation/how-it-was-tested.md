@@ -57,7 +57,8 @@ afterwards:
   the track at the same second). Also tried with the NAD and the Pulse: both playing in a group (the announcement
   plays on both, whichever one is targeted), then apart: one playing and the other stopped (only the targeted player
   speaks), one paused, both playing different things (a track of the queue and a radio station, which came back
-  as it was), and with a volume in a group. Not tried with a preset or an input, only covered by automated tests.
+  as it was), and with a volume in a group. A preset came back as a preset, and an amplifier input (Phono) and an input of the player
+  (Bluetooth) were selected again afterwards. Not tried with a stereo pair, which the household does not have.
 - **Grid of playlists and favourite albums** (presets card with `content`): the lists read on the NAD (playlists with
   their covers, favourite albums with theirs), then the presets, the playlists and the favourite albums grids and the
   `max_items` option tried by hand on a dashboard (tiles, tap to play).

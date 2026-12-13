@@ -12,6 +12,7 @@ from .api import BluOSError, Status
 from .const import (
     ANNOUNCE_LONG_POLL,
     ANNOUNCE_MAX_DURATION,
+    ANNOUNCE_INPUT_SETTLE,
     ANNOUNCE_POLL_INTERVAL,
     ANNOUNCE_SILENCE_POLL,
     ANNOUNCE_START_TIMEOUT,
@@ -41,6 +42,8 @@ class Before:
 
     status: Status
     volume: int
+    # The input that played (of the player or of its amplifier), when it was one
+    source: str | None = None
 
     @property
     def was_playing(self) -> bool:
@@ -96,6 +99,10 @@ async def _async_put_back(coordinator: BluOSCoordinator, before: Before) -> None
     """Resume what played before, as the player allows."""
     client = coordinator.client
     status = before.status
+    if before.source:
+        # An input: the player (and the amplifier it feeds) goes back to it
+        await coordinator.async_select_source(before.source)
+        return
     if not before.was_playing and status.state != "pause":
         await client.async_stop()
         return
@@ -115,6 +122,21 @@ async def _async_put_back(coordinator: BluOSCoordinator, before: Before) -> None
         await client.async_pause()
 
 
+async def _async_leave_amplifier_input(coordinator: BluOSCoordinator, before: Before) -> None:
+    """Switch the amplifier to the input of the player, and give it time to, before a sound.
+
+    Left to itself the amplifier follows the sound, and misses its first words.
+    """
+    sync = coordinator.sync
+    if sync is None or before.source not in {item.name for item in sync.external_sources}:
+        return
+    own = next((item for item in sync.external_sources if item.is_bluos), None)
+    if own is None or own.name == before.source:
+        return
+    await coordinator.client.async_select_external_source(own.id)
+    await asyncio.sleep(ANNOUNCE_INPUT_SETTLE)
+
+
 async def async_announce(
     coordinator: BluOSCoordinator, sounds: list[Sound], volume: float | None = None
 ) -> None:
@@ -132,10 +154,11 @@ async def async_announce(
     try:
         status = await client.async_get_status()
         level = coordinator.volume_level
-        before = Before(status, level)
+        before = Before(status, level, coordinator.source_of(status))
         await coordinator.async_prepare_playback()
         if volume is not None and level >= 0:
             await client.async_set_volume(min(round(volume * 100), coordinator.max_volume))
+        await _async_leave_amplifier_input(coordinator, before)
         try:
             for index, sound in enumerate(sounds):
                 url = sound.url

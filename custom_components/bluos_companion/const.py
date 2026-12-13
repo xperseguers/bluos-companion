@@ -52,3 +52,5 @@ ANNOUNCE_LONG_POLL = 5
 # The chime is followed by silence from this second on (the player gives whole seconds); how often it is asked meanwhile
 CHIME_SILENT_FROM = 2
 ANNOUNCE_SILENCE_POLL = 0.2
+# Time given to an amplifier to switch to the input of the player before a sound
+ANNOUNCE_INPUT_SETTLE = 1.5
