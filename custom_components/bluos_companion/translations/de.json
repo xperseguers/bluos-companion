@@ -225,7 +225,6 @@
     "panel_back_custom": "Andere Adresse …",
     "panel_back_path": "Adresse (zum Beispiel /lovelace/licht)",
     "panel_back_icon": "Symbol (optional, zum Beispiel mdi:lightbulb)",
-    "panel_back": "Zurück",
     "panel_settings_reset": "Einstellungen dieses Geräts zurücksetzen",
     "panel_assist": "Assist",
     "panel_back_label": "Name der Schaltfläche (optional)",

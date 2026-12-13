@@ -225,7 +225,6 @@
     "panel_back_custom": "Une autre adresse…",
     "panel_back_path": "Adresse (par exemple /lovelace/lumieres)",
     "panel_back_icon": "Icône (facultatif, par exemple mdi:lightbulb)",
-    "panel_back": "Retour",
     "panel_settings_reset": "Réinitialiser les réglages de cet appareil",
     "panel_assist": "Assist",
     "panel_back_label": "Nom du bouton (facultatif)",
