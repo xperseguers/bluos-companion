@@ -2899,9 +2899,10 @@ class BluOSCompanionPanel extends HTMLElement {
       el(
         "div",
         { class: "top" },
-        el("button", { onclick: () => this._nowDialog.close() }, icon("mdi:close")),
         now.player,
         el("button", { class: "phone-only", title: this._t("more"), onclick: () => this._showMore() }, icon("mdi:dots-vertical")),
+        // On the right: the top left corner is where the kiosk button of the Companion app is best put
+        el("button", { onclick: () => this._nowDialog.close() }, icon("mdi:close")),
       ),
       (now.artBox = el("div", { class: "art-box" }, now.art)),
       now.queueBox,

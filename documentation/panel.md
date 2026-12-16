@@ -150,6 +150,12 @@ TV...) and the **sleep timer**.
 - The official [Home Assistant Companion app](https://companion.home-assistant.io) has a built-in kiosk mode that
   hides the sidebar and the header: no third-party app or extra integration is needed. Set it up, then open
   `/bluos-companion` directly. Any other kiosk mode of your choice works as well.
+- **Where to put the kiosk button.** The Companion app's kiosk mode shows a small gear button (it can be made
+  transparent and moved to a corner) that sits above the page and takes the taps meant for what is under it. The
+  **top left** corner is the one that gets in the way least: nothing but the title of the panel (which leads to the home
+  page, so tap it further to the right) is there, and the cross of the full screen player is on the right. The
+  bottom corners cover the player bar and the close button of the volume control, and the top right
+  covers the header buttons (search, Assist, back).
 - An old tablet is enough. The panel has no build step and keeps its cards flat, and it has been used
   on a 12.9-inch iPad Pro (1st generation, from 2015) running iPadOS 16.7, the last version that model supports, and stays
   responsive there. This is one real-world report, not a guarantee: other models and setups may differ.
