@@ -464,12 +464,31 @@ def _float(value: str | None, default: float = 0) -> float:
         return default
 
 
-def _genre_context_key(item: ET.Element) -> str | None:
-    """Return the key of the menu of a genre (the player gives none, but answers for it)."""
+def _library_context_key(item: ET.Element) -> str | None:
+    """Return the key of the menu of a genre or a composer (the player gives none for them)."""
     browse_key = item.get("browseKey") or ""
-    if item.get("type") != "genre" or "?genre=" not in browse_key:
-        return None
-    return f"LocalMusic:CM/LocalMusic-Genre?{browse_key.split('?', 1)[1]}"
+    for kind, name in (("genre", "Genre"), ("composer", "Composer")):
+        if item.get("type") == kind and f"?{kind}=" in browse_key:
+            return f"LocalMusic:CM/LocalMusic-{name}?{browse_key.split('?', 1)[1]}"
+    return None
+
+
+COMPOSER_CONTEXT_PREFIX = "LocalMusic:CM/LocalMusic-Composer?"
+
+
+def _composer_actions(context_key: str) -> list[Action]:
+    """Play now, shuffle and add last of a composer: the player has no menu for one, but takes these."""
+    composer = parse_qs(context_key.removeprefix(COMPOSER_CONTEXT_PREFIX)).get("composer", [""])[0]
+    base = {"composer": composer, "service": "LocalMusic"}
+
+    def path(**extra: str) -> str:
+        return "/Add?" + urlencode({**base, **extra})
+
+    return [
+        Action("add-now", "Play now", path(playnow="1", shuffle="0")),
+        Action("addAll-shuffle", "Shuffle", path(playnow="1", shuffle="1")),
+        Action("addAll-last", "Add last", path(playnow="-1", where="last")),
+    ]
 
 
 def _add_path(kind: str, name: str, service: str, shuffle: bool) -> str:
@@ -743,7 +762,7 @@ class BluOSClient:
                     browse_key=item.get("browseKey"),
                     play_path=_playlist_play_path(item.get("autoplayURL"), page_start) or item.get("playURL"),
                     image=item.get("image"),
-                    context_key=item.get("contextMenuKey") or _genre_context_key(item),
+                    context_key=item.get("contextMenuKey") or _library_context_key(item),
                     play_url=item.get("playURL"),
                     tracks=_int(item.get("tracks")) or None,
                     duration=_int(item.get("duration")) or None,
@@ -785,6 +804,8 @@ class BluOSClient:
 
     async def async_get_actions(self, context_key: str) -> list[Action]:
         """Return the actions (play now, shuffle, add next...) of an item."""
+        if context_key.startswith(COMPOSER_CONTEXT_PREFIX):
+            return _composer_actions(context_key)
         root = await self._get_xml("/Browse", {"key": context_key})
         return [
             Action(_action_type(item), item.get("text", ""), item.get("actionURL", ""))

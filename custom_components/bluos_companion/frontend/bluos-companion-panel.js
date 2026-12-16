@@ -439,6 +439,8 @@ const STYLE = `
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
   /* Under the sticky way back, which would otherwise cover the top of the buttons */
   .actions.editor { padding-top: 12px; }
+  .actions button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
+  .actions button.round { padding: 8px; }
   .actions button, dialog button.action {
     border: 1px solid var(--divider-color);
     border-radius: 20px;
@@ -868,6 +870,8 @@ const STYLE = `
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
   /* Under the sticky way back, which would otherwise cover the top of the buttons */
   .actions.editor { padding-top: 12px; }
+  .actions button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
+  .actions button.round { padding: 8px; }
   .actions button, dialog button.action {
     border: 1px solid var(--divider-color);
     border-radius: 20px;
@@ -3507,12 +3511,13 @@ class BluOSCompanionPanel extends HTMLElement {
     return head;
   }
 
-  _renderAlbumActions() {
+  // Play all and Shuffle, the rest (favourite, add to the queue or to a playlist...) behind the dots:
+  // the same on the page of an album, an artist, a composer or a genre
+  _renderAlbumActions(box = this._albumActions) {
     const level = this._stack[this._stack.length - 1];
-    const box = this._albumActions;
-    if (!box || !level || level.type !== "album") return;
+    if (!box || !level) return;
     const actions = this._levelActions || [];
-    const play = actions.find((action) => action.type === "add-now");
+    const play = actions.find((action) => action.type.endsWith("-now"));
     const shuffle = actions.find((action) => action.type.endsWith("-shuffle"));
     const rest = actions.filter((action) => action !== play && action !== shuffle);
     box.replaceChildren(
@@ -4156,6 +4161,11 @@ class BluOSCompanionPanel extends HTMLElement {
     if (level && level.type === "album") {
       this._actionRow.hidden = true;
       this._renderAlbumActions();
+      return;
+    }
+    if (level && LANDING_TYPES.includes(level.type)) {
+      this._renderAlbumActions(this._actionRow);
+      this._actionRow.hidden = !this._actionRow.childNodes.length;
       return;
     }
     const actions = level ? this._levelActions : [];

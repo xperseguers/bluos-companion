@@ -424,6 +424,26 @@ async def test_a_genre_gets_the_menu_the_player_does_not_list(
     assert node.context_key == "LocalMusic:CM/LocalMusic-Genre?genre=A+Capella"
 
 
+async def test_a_composer_gets_play_shuffle_and_add_last(
+    client: BluOSClient, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The player has no menu for a composer: the actions are built from the name."""
+    aioclient_mock.get(
+        browse_url("composers"),
+        text='<browse><item browseKey="LocalMusic:MG/LocalMusic-Composer?composer=B.+Bowman" text="B. Bowman" type="composer"/></browse>',
+    )
+    [node] = await client.async_browse("composers")
+    assert node.context_key == "LocalMusic:CM/LocalMusic-Composer?composer=B.+Bowman"
+
+    actions = await client.async_get_actions(node.context_key)
+
+    assert [(action.type, action.path) for action in actions] == [
+        ("add-now", "/Add?composer=B.+Bowman&service=LocalMusic&playnow=1&shuffle=0"),
+        ("addAll-shuffle", "/Add?composer=B.+Bowman&service=LocalMusic&playnow=1&shuffle=1"),
+        ("addAll-last", "/Add?composer=B.+Bowman&service=LocalMusic&playnow=-1&where=last"),
+    ]
+
+
 async def test_refused_connection_is_retried_then_reported(
     client: BluOSClient, aioclient_mock: AiohttpClientMocker
 ) -> None:
