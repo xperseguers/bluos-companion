@@ -538,6 +538,15 @@ def album_songs_key(key: str | None) -> str | None:
     return f"LocalMusic:Song/%2Flibrary%2Fv1%2FSongs%3F{query}&service=LocalMusic"
 
 
+def _action_type(item: ET.Element) -> str:
+    """Type of a menu entry. The menu of an artist types "Play all" as an add at the end: it plays now."""
+    kind = item.get("type", "")
+    query = parse_qs(urlparse(item.get("actionURL", "")).query)
+    if kind == "addAll-last" and query.get("playnow") == ["1"] and query.get("shuffle") == ["0"]:
+        return "add-now"
+    return kind
+
+
 class BluOSClient:
     """Talk to a single BluOS player over plain HTTP."""
 
@@ -778,7 +787,7 @@ class BluOSClient:
         """Return the actions (play now, shuffle, add next...) of an item."""
         root = await self._get_xml("/Browse", {"key": context_key})
         return [
-            Action(item.get("type", ""), item.get("text", ""), item.get("actionURL", ""))
+            Action(_action_type(item), item.get("text", ""), item.get("actionURL", ""))
             for item in root.iter("item")
             if item.get("actionURL")
         ]

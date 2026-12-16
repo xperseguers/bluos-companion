@@ -262,6 +262,22 @@ async def test_actions_of_an_item(
     ]
 
 
+async def test_play_all_of_an_artist_is_not_an_add_last(
+    client: BluOSClient, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The player types the "Play all" of an artist as an add at the end: it plays now."""
+    aioclient_mock.get(
+        browse_url("LocalMusic:CM/Artist?artist=A"),
+        text="""<browse type="contextMenu">
+  <item actionURL="/Add?artist=A&amp;playnow=-1&amp;service=LocalMusic" text="Add all songs to queue" type="addAll-last"></item>
+  <item actionURL="/Add?artist=A&amp;playnow=1&amp;service=LocalMusic&amp;shuffle=0" text="Play all" type="addAll-last"></item>
+  <item actionURL="/Add?artist=A&amp;playnow=1&amp;service=LocalMusic&amp;shuffle=1" text="Shuffle" type="addAll-shuffle"></item>
+</browse>""",
+    )
+    actions = await client.async_get_actions("LocalMusic:CM/Artist?artist=A")
+    assert [action.type for action in actions] == ["addAll-last", "add-now", "addAll-shuffle"]
+
+
 async def test_playlist_tracks_are_numbered_across_the_pages(
     client: BluOSClient, aioclient_mock: AiohttpClientMocker
 ) -> None:
