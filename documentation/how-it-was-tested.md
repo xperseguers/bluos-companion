@@ -8,8 +8,8 @@
 | Bluesound Pulse Mini 2i | a wireless speaker | everything, live, including grouping with the NAD, moving playback, restoring a playlist, muting a group, the volume and mute of a secondary player, and favourites shared with the NAD |
 | Bluesound NODE | a standalone streamer | used for real on a daily basis in a second home, and kept up to date with the releases: not tested as thoroughly as the owner's own devices above, but constantly checked in real life |
 
-All three run the same BluOS firmware family (4.18). The live tests used Home Assistant 2026.10, 2026.11 and 2026.12. Players of other
-models or firmware may behave differently: please report what you find.
+All three run the same BluOS firmware family (4.18). The live tests used Home Assistant 2026.10, 2026.11 and 2026.12,
+most recently 2026.12.4 on Home Assistant OS 19.0. Players of other models or firmware may behave differently: please report what you find.
 
 ## Automated tests
 
