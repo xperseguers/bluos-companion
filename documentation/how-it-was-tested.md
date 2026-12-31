@@ -14,8 +14,8 @@ most recently 2026.12.4 on Home Assistant OS 19.0. Players of other models or fi
 ## Automated tests
 
 More than 650 automated tests run with `pytest-homeassistant-custom-component`, against a **simulated player**
-(no real device is needed), on **Home Assistant 2025.6** (the oldest supported version) and on the latest one,
-for every change. They cover the client, the setup and the options, the media player entity and
+(no real device is needed), on **Home Assistant 2025.6** (the oldest supported version) and on the latest one
+that the test plugin supports (2026.10.4 at the end of December 2026; newer versions are checked live), for every change. They cover the client, the setup and the options, the media player entity and
 the media browser, the data and commands of the sidebar player and the cards, the search (with typos), the
 playlist and favourites backup and restore, the import of playlists, renaming and deleting a playlist (against a
 simulated player that keeps playlists), the cover check, the amplifier switches (against a small simulated
