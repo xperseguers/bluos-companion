@@ -141,6 +141,10 @@ Reporting what works (and what does not) on your player, with its model and firm
 [issue](https://github.com/xperseguers/bluos-companion/issues) helps just as much: only a few devices could be
 tested, see [How it was tested](documentation/how-it-was-tested.md).
 
+## Security
+
+Please report vulnerabilities privately, not in a public issue: see the [security policy](SECURITY.md).
+
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026 Xavier Perseguers.
