@@ -9,9 +9,9 @@ make sure you are using it before reporting a problem.
 
 Please do **not** report security vulnerabilities through public GitHub issues.
 
-Report them privately, by e-mail to [xavier@causal.ch](mailto:xavier@causal.ch)
-or with GitHub's private vulnerability reporting (tab "Security" of the
-[repository](https://github.com/xperseguers/bluos-companion), then "Report a vulnerability").
+Report them privately with GitHub's private vulnerability reporting:
+[report a vulnerability](https://github.com/xperseguers/bluos-companion/security/advisories/new)
+(also available in the tab "Security" of the repository).
 
 Please include a description of the problem, the affected versions (BluOS Companion
 and Home Assistant) and the steps to reproduce it, if possible. You will get an
