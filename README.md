@@ -147,7 +147,7 @@ Please report vulnerabilities privately, not in a public issue: see the [securit
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026 Xavier Perseguers.
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright 2026-2027 Xavier Perseguers.
 
 Menu icons are based on [Material Design Icons](https://pictogrammers.com/library/mdi/)
 (Apache License 2.0), see `custom_components/bluos_companion/icons/README.md`.
